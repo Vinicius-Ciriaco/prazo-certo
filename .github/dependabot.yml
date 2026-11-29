@@ -4,11 +4,29 @@ updates:
     directory: /backend
     schedule:
       interval: weekly
+    groups:
+      # atualizações pequenas do backend chegam num PR só
+      backend-menores:
+        update-types: [minor, patch]
+
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: weekly
+    groups:
+      # react, react-dom e os tipos precisam estar sempre na mesma versão
+      react:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+      # o plugin do React acompanha a versão maior do Vite
+      vite:
+        patterns: [vite, "@vitejs/*"]
+      frontend-menores:
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
