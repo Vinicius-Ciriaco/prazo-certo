@@ -74,6 +74,13 @@ def test_password_rules(client):
     assert client.post("/api/auth/register", json={**base, "password": " com-espaco "}).status_code == 422
 
 
+def test_login_with_oversized_password_is_rejected_cleanly(client, auth):
+    # bcrypt 5 lança erro para senhas com mais de 72 bytes; o login deve responder 401, nunca 500
+    for email in ("ana@empresa.com", "ninguem@x.com"):
+        r = client.post("/api/auth/login", json={"email": email, "password": "á" * 60})  # 120 bytes
+        assert r.status_code == 401
+
+
 # ---------- força bruta e enumeração ----------
 def test_unknown_email_and_wrong_password_look_the_same(client, auth):
     a = client.post("/api/auth/login", json={"email": "ninguem@x.com", "password": "qualquer-coisa"})
