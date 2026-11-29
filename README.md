@@ -49,7 +49,7 @@ Em empresas pequenas, o controle desses prazos costuma ser uma planilha que ning
 ## Stack
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2 (SQLite por padrão, pronto para PostgreSQL), APScheduler, JWT + bcrypt, openpyxl.
-- **Frontend:** React 18, TypeScript, Vite, React Router, com CSS próprio e sem biblioteca de componentes.
+- **Frontend:** React 19, TypeScript 7, Vite 8, React Router 7, com CSS próprio e sem biblioteca de componentes.
 - **Testes:** pytest com 42 testes de regras de data, API, isolamento entre empresas, upload, alertas, Excel e segurança.
 
 ```
@@ -67,7 +67,7 @@ frontend/src/
 
 ## Como rodar (Windows)
 
-1. **Uma vez:** dê dois cliques em `instalar.bat`. Ele precisa de Python 3.11+ e Node.js 18+; se faltar algum, mostra o comando `winget` para instalar. O script também pergunta se você quer criar uma empresa de demonstração.
+1. **Uma vez:** dê dois cliques em `instalar.bat`. Ele precisa de Python 3.11+ e Node.js 20.19+ (ou 22.12+); se faltar algum, mostra o comando `winget` para instalar. O script também pergunta se você quer criar uma empresa de demonstração.
 2. **Sempre:** dê dois cliques em `iniciar.bat`. O navegador abre em http://127.0.0.1:8000.
 
 Login da demonstração: `demo@example.com` / `demo12345` (dados fictícios).
