@@ -50,7 +50,7 @@ Em empresas pequenas, o controle desses prazos costuma ser uma planilha que ning
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2 (SQLite por padrão, pronto para PostgreSQL), APScheduler, JWT + bcrypt, openpyxl.
 - **Frontend:** React 19, TypeScript 7, Vite 8, React Router 7, com CSS próprio e sem biblioteca de componentes.
-- **Testes:** pytest com 42 testes de regras de data, API, isolamento entre empresas, upload, alertas, Excel e segurança.
+- **Testes:** pytest com 43 testes de regras de data, API, isolamento entre empresas, upload, alertas, Excel e segurança.
 
 ```
 backend/
@@ -105,7 +105,7 @@ cd frontend
 npm run build
 ```
 
-O primeiro bloco roda os 42 testes do backend. O segundo verifica os tipos TypeScript e gera o build de produção.
+O primeiro bloco roda os 43 testes do backend. O segundo verifica os tipos TypeScript e gera o build de produção.
 
 A documentação interativa da API fica em http://127.0.0.1:8000/docs (com o backend rodando).
 
@@ -193,7 +193,7 @@ Cada item explica como o sistema se comporta **hoje** e o que falta fazer.
 - [ ] **Registro de auditoria.** Hoje o sistema não guarda quem visualizou, baixou, editou ou excluiu cada documento. *Próximo passo:* uma trilha de auditoria com usuário, ação e data. Isso importa para a LGPD, porque os ASOs são dados de saúde.
 - [ ] **Limite de tentativas com vários servidores.** Os contadores de login e de cadastro ficam na memória do processo. Isso basta para uma instalação única, mas zera ao reiniciar e não é compartilhado entre servidores. *Próximo passo:* guardar os contadores no Redis antes de rodar mais de uma instância.
 - [ ] **PostgreSQL e migrações.** O SQLite atende uma empresa pequena. Para usar PostgreSQL, defina `PRAZO_DATABASE_URL` e instale `psycopg[binary]`. As tabelas são criadas ao iniciar e há só uma migração mínima automática. *Próximo passo:* adotar o Alembic para versionar o esquema do banco antes de qualquer mudança estrutural.
-- [ ] **Testes de ponta a ponta (E2E).** Os 42 testes automatizados cobrem regras, API e segurança, e a interface foi verificada manualmente no navegador. *Próximo passo:* testes E2E com Playwright no CI, cobrindo login, cadastro, renovação e exportação.
+- [ ] **Testes de ponta a ponta (E2E).** Os 43 testes automatizados cobrem regras, API e segurança, e a interface foi verificada manualmente no navegador. *Próximo passo:* testes E2E com Playwright no CI, cobrindo login, cadastro, renovação e exportação.
 
 ## Autor
 
