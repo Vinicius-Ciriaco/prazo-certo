@@ -74,20 +74,40 @@ Login da demonstração: `demo@example.com` / `demo12345` (dados fictícios).
 
 ### Desenvolvimento
 
+Use dois terminais abertos na pasta raiz do projeto: um para o backend e outro para o frontend.
+
+**1. Backend** (API em http://127.0.0.1:8000)
+
 ```powershell
-# backend (porta 8000)
 cd backend
 py -3.12 -m venv .venv
 .venv\Scripts\pip install -r requirements-dev.txt
 .venv\Scripts\python -m uvicorn app.main:app --reload
+```
 
-# frontend com recarga automática (porta 5173, faz proxy de /api para o backend)
+**2. Frontend** (interface em http://127.0.0.1:5173, com recarga automática e proxy de `/api` para o backend)
+
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-Testes: `cd backend; .venv\Scripts\python -m pytest`. A documentação interativa da API fica em http://127.0.0.1:8000/docs.
+**3. Testes** (com o ambiente do passo 1 já criado)
+
+```powershell
+cd backend
+.venv\Scripts\python -m pytest
+```
+
+```powershell
+cd frontend
+npm run build
+```
+
+O primeiro bloco roda os 42 testes do backend. O segundo verifica os tipos TypeScript e gera o build de produção.
+
+A documentação interativa da API fica em http://127.0.0.1:8000/docs (com o backend rodando).
 
 ## E-mail
 
@@ -124,20 +144,56 @@ O sistema guarda dados pessoais de colaboradores e, no caso do ASO, **dados de s
 | Clickjacking | `X-Frame-Options: DENY` e `frame-ancestors 'none'`. |
 | Cadastro de estranhos | Por padrão, o cadastro de empresas fecha depois da primeira. Novos acessos são criados pelo administrador. |
 | Exposição na rede | `iniciar.bat` escuta só em `127.0.0.1`, acessível apenas no próprio computador. |
-| Dependências vulneráveis | `pip-audit` e `npm audit` sem vulnerabilidades conhecidas na data da revisão (28/11/2026). |
+| Dependências vulneráveis | `pip-audit` e `npm audit` rodam no CI a cada envio, e o Dependabot avisa sobre novas falhas. Última revisão manual: 28/11/2026, sem vulnerabilidades conhecidas. |
 
-**Se for colocar na internet ou na rede da empresa:** use HTTPS (proxy reverso como Caddy ou Nginx) e defina `PRAZO_COOKIE_SECURE=1`. Ative a criptografia de disco (BitLocker) no servidor, porque os anexos de ASO são dados de saúde. Faça backup da pasta `data/`, mas **nunca** a coloque no Git: ela guarda o banco, os anexos e a chave secreta `secret.key`.
+Para auditar as dependências manualmente:
 
-Para auditar as dependências de novo: `cd backend; .venv\Scripts\python -m pip_audit` e `cd frontend; npm audit`.
+```powershell
+cd backend
+.venv\Scripts\python -m pip_audit -r requirements.txt
+```
+
+```powershell
+cd frontend
+npm audit
+```
+
+## Uso com dados reais (produção e LGPD)
+
+> [!IMPORTANT]
+> **Por padrão, o sistema funciona só no próprio computador.** O `iniciar.bat` escuta em `127.0.0.1`, então nenhum outro computador da rede ou da internet consegue acessar. Para liberar o acesso a outras máquinas, siga **todos** os itens abaixo antes.
+
+> [!WARNING]
+> **HTTPS é obrigatório fora do computador local.** Sem ele, senhas e o cookie de sessão trafegam abertos na rede.
+> - Coloque o sistema atrás de um proxy reverso com HTTPS (por exemplo, Caddy ou Nginx).
+> - Defina `PRAZO_COOKIE_SECURE=1` no `.env`. Assim o cookie só trafega criptografado e o navegador passa a exigir HTTPS (HSTS).
+> - Nunca troque `127.0.0.1` por `0.0.0.0` sem o proxy HTTPS na frente.
+
+> [!CAUTION]
+> **A pasta `data/` contém dados pessoais e de saúde. Nunca a coloque no Git nem em pasta compartilhada.** Ela guarda o banco de dados, os anexos (ASO é dado de saúde, sensível pela LGPD, art. 11), os e-mails gerados e a chave secreta `secret.key`. Já está no `.gitignore`. Não remova essa linha.
+
+**Antes de cadastrar dados reais:**
+
+- [ ] **Criptografia de disco:** ative o BitLocker (ou equivalente) no computador ou servidor onde fica a pasta `data/`.
+- [ ] **Backup:** copie a pasta `data/` inteira com frequência para um local seguro e também criptografado. Teste a restauração pelo menos uma vez.
+- [ ] **Chave secreta:** guarde uma cópia da `data/secret.key` junto com o backup. Se ela se perder, todos precisam entrar de novo (as senhas não são afetadas). Se vazar, apague o arquivo e reinicie o sistema: uma chave nova é gerada e todas as sessões antigas deixam de valer.
+- [ ] **Acessos:** dê perfil *administrador* só a quem realmente precisa excluir registros e mudar regras. O restante usa *membro*.
+- [ ] **Desligamentos:** ao desligar um colaborador, marque-o como inativo e defina com o RH e o jurídico por quanto tempo os documentos dele devem ser guardados.
+- [ ] **Senhas:** use senhas fortes e únicas e troque a senha da conta de demonstração, ou nem crie a empresa de demonstração em uma instalação real.
+
+> [!NOTE]
+> **Os prazos de validade sugeridos são pontos de partida, não regras legais.** A periodicidade do ASO é definida no PCMSO da empresa. A validade do AVCB/CLCB varia por estado, e a do alvará e da licença sanitária varia por município. As reciclagens das NRs podem mudar com novas versões das normas. Confira cada tipo de documento em **Tipos de documento** com o SESMT, o médico do trabalho ou o órgão responsável. O PrazoCerto é uma ferramenta de controle e não substitui orientação jurídica ou técnica.
 
 ## Limitações conhecidas / próximos passos
 
-- [ ] Lembrete recorrente para documentos que continuam vencidos (hoje o último aviso é no dia do vencimento).
-- [ ] Recuperação de senha por e-mail (hoje o administrador redefine criando um novo acesso).
-- [ ] Registro de auditoria (quem baixou ou excluiu cada documento).
-- [ ] Os limitadores de tentativas ficam em memória (um processo só). Com vários servidores, mover para Redis.
-- [ ] Para usar PostgreSQL, instale também `psycopg[binary]`. Migrações com Alembic ainda não foram configuradas (há uma migração mínima automática ao iniciar).
-- [ ] Testes de interface automatizados (Playwright).
+Cada item explica como o sistema se comporta **hoje** e o que falta fazer.
+
+- [ ] **Lembretes depois do vencimento.** Hoje o último aviso de cada documento sai no dia do vencimento. Depois disso, ele continua em destaque no painel, mas não gera mais e-mail. *Próximo passo:* um lembrete semanal configurável enquanto o documento seguir vencido.
+- [ ] **Recuperação de senha por e-mail.** Hoje cada usuário troca a própria senha em *Configurações*. Quem esqueceu a senha depende do administrador, que precisa remover o acesso e criar outro. *Próximo passo:* um link de redefinição por e-mail, com validade curta e uso único.
+- [ ] **Registro de auditoria.** Hoje o sistema não guarda quem visualizou, baixou, editou ou excluiu cada documento. *Próximo passo:* uma trilha de auditoria com usuário, ação e data. Isso importa para a LGPD, porque os ASOs são dados de saúde.
+- [ ] **Limite de tentativas com vários servidores.** Os contadores de login e de cadastro ficam na memória do processo. Isso basta para uma instalação única, mas zera ao reiniciar e não é compartilhado entre servidores. *Próximo passo:* guardar os contadores no Redis antes de rodar mais de uma instância.
+- [ ] **PostgreSQL e migrações.** O SQLite atende uma empresa pequena. Para usar PostgreSQL, defina `PRAZO_DATABASE_URL` e instale `psycopg[binary]`. As tabelas são criadas ao iniciar e há só uma migração mínima automática. *Próximo passo:* adotar o Alembic para versionar o esquema do banco antes de qualquer mudança estrutural.
+- [ ] **Testes de ponta a ponta (E2E).** Os 42 testes automatizados cobrem regras, API e segurança, e a interface foi verificada manualmente no navegador. *Próximo passo:* testes E2E com Playwright no CI, cobrindo login, cadastro, renovação e exportação.
 
 ## Autor
 
